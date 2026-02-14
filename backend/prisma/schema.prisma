@@ -1,0 +1,47 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Habit {
+  id  String @id @default(uuid())
+  title String
+  description String?
+  type Boolean @default(true) // Хорошие и плохие привычки
+  target Int @default(1)
+  periodicity Periodicity @default(DAILY) // Периодичность
+  created_at  DateTime @default(now())
+  isActive  Boolean @default(true)
+
+  checkins    Checkins[]
+
+  @@map("habits")
+}
+
+model Checkins {
+  id String @id @default(uuid())
+  idHabit String
+  habit Habit @relation(fields: [idHabit], references: [id], onDelete: Cascade)
+  count Int @default(1)
+  date  DateTime
+
+  @@unique([idHabit, date])
+  @@index([idHabit])
+  @@index([date])
+  @@map("checkins")
+}
+
+enum Periodicity {
+  DAILY      // Ежедневно
+  WEEKLY     // Еженедельно
+  MONTHLY    // Ежемесячно
+  WEEKDAYS   // Только рабочие дни (Пн-Пт)
+  CUSTOM     // Произвольная периодичность
+}
